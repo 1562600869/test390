@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API密钥管理平台</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 API密钥管理平台</h1>
+            <nav>
+                <button class="nav-btn active" data-tab="keys">密钥管理</button>
+                <button class="nav-btn" data-tab="stats">统计概览</button>
+                <button class="nav-btn" data-tab="logs">使用日志</button>
+                <button class="nav-btn" data-tab="alerts">告警中心</button>
+                <button class="nav-btn" data-tab="verify">密钥验证</button>
+            </nav>
+        </header>
+
+        <main>
+            <section id="tab-keys" class="tab-content active">
+                <div class="card">
+                    <h2>创建新密钥</h2>
+                    <form id="create-key-form">
+                        <div class="form-row">
+                            <label>密钥名称 *</label>
+                            <input type="text" id="key-name" required placeholder="如: 生产环境API访问">
+                        </div>
+                        <div class="form-row">
+                            <label>描述</label>
+                            <textarea id="key-description" rows="2" placeholder="密钥用途说明"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <label>权限范围 (Scopes)</label>
+                            <input type="text" id="key-scopes" placeholder="如: read,write,admin 用逗号分隔">
+                            <small>多个scope用逗号分隔</small>
+                        </div>
+                        <div class="form-row">
+                            <label>过期时间 (天)</label>
+                            <input type="number" id="key-expires" min="0" value="0" placeholder="0表示永不过期">
+                        </div>
+                        <div class="form-row">
+                            <label>IP白名单</label>
+                            <input type="text" id="key-ips" placeholder="如: 192.168.1.1,10.0.0.0/8 用逗号分隔">
+                            <small>留空表示不限制IP</small>
+                        </div>
+                        <button type="submit" class="btn-primary">生成密钥</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>密钥列表</h2>
+                    <div id="keys-list"></div>
+                </div>
+            </section>
+
+            <section id="tab-stats" class="tab-content">
+                <div class="card">
+                    <h2>使用统计</h2>
+                    <div id="stats-list"></div>
+                </div>
+            </section>
+
+            <section id="tab-logs" class="tab-content">
+                <div class="card">
+                    <h2>使用日志</h2>
+                    <div class="filter-row">
+                        <select id="log-key-filter">
+                            <option value="">全部密钥</option>
+                        </select>
+                        <select id="log-limit">
+                            <option value="50">最近50条</option>
+                            <option value="100" selected>最近100条</option>
+                            <option value="500">最近500条</option>
+                        </select>
+                        <button id="refresh-logs" class="btn-secondary">刷新</button>
+                    </div>
+                    <div id="logs-list"></div>
+                </div>
+            </section>
+
+            <section id="tab-alerts" class="tab-content">
+                <div class="card">
+                    <h2>告警中心</h2>
+                    <div id="alerts-list"></div>
+                </div>
+            </section>
+
+            <section id="tab-verify" class="tab-content">
+                <div class="card">
+                    <h2>验证密钥</h2>
+                    <form id="verify-form">
+                        <div class="form-row">
+                            <label>API密钥</label>
+                            <input type="text" id="verify-key" placeholder="输入完整的API密钥">
+                        </div>
+                        <div class="form-row">
+                            <label>需要的Scope (可选)</label>
+                            <input type="text" id="verify-scope" placeholder="如: read">
+                        </div>
+                        <button type="submit" class="btn-primary">验证</button>
+                    </form>
+                    <div id="verify-result" class="verify-result"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">密钥已创建</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-message"></div>
+                <div class="key-display" id="modal-key-display"></div>
+                <p class="warning-text">⚠️ 请立即复制保存，关闭后将无法查看完整密钥！</p>
+            </div>
+            <div class="modal-footer">
+                <button id="copy-key-btn" class="btn-primary">复制密钥</button>
+                <button class="btn-secondary modal-close-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
